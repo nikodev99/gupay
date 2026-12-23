@@ -1,0 +1,37 @@
+# Local development: PostgreSQL installed on the laptop (database gupay, user gupay / gupay), no Docker.
+# Never use these keys anywhere else.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/gupay
+    username: postgres
+    password: password
+  jpa:
+    show-sql: true
+
+jobrunr:
+  dashboard:
+    enabled: true                 # http://localhost:8000/dashboard
+    port: 8030
+
+gupay:
+  public-base-url: http://localhost:5174
+  security:
+    hashing-key: dev-only-hashing-key-0123456789abcdef0123456789
+    encryption-keys:
+      "1": AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
+  admin:
+    require-mfa: false
+    dev-jwt-secret: dev-only-admin-jwt-secret-0123456789abcdef
+  webhooks:
+    allow-insecure-localhost: true
+    allow-private-addresses: true
+  pawapay:
+    callback-url: http://localhost:8090/v1/webhooks/providers/pawapay
+    require-signed-callbacks: false
+  simulator:
+    enabled: true
+    complete-after: 8s
+
+logging:
+  level:
+    com.globalunderscore.gupay: DEBUG

@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: gupay
+  profiles:
+    default: dev
+  datasource:
+    url: ${GUPAY_DB_URL:jdbc:postgresql://localhost:5432/gupay}
+    username: ${GUPAY_DB_USER}
+    password: ${GUPAY_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  threads:
+    virtual:
+      enabled: true
+  jackson:
+    default-property-inclusion: non_null
+
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+
+server:
+  port: 8090
+  request:
+    header:
+      forwarded:
+        strategy: framework     # behind the reverse proxy of pay.globalunderscore.com
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+jobrunr:
+  background-job-server:
+    enabled: true
+    poll-interval-in-seconds: 5
+  dashboard:
+    enabled: false                          # own port, outside Spring Security: VPN/SSH tunnel only
+  database:
+    table-prefix: "jobrunr."                # schema created by Flyway V1
+  jobs:
+    default-number-of-retries: 3
+
+gupay:
+  environment: ${GUPAY_ENVIRONMENT:SANDBOX}
+  public-base-url: ${GUPAY_PUBLIC_BASE_URL:https://pay.globalunderscore.com}
+  checkout:
+    default-ttl: 30m
+    max-attempts: 5
+    not-found-grace: 2m
+  security:
+    hashing-key: ${GUPAY_HASHING_KEY:}
+    encryption-keys:
+      "1": ${GUPAY_ENCRYPTION_KEY_1:}
+    active-encryption-key: 1
+  admin:
+    issuer-uri: ${GUPAY_ADMIN_ISSUER_URI:}
+    audience: ${GUPAY_ADMIN_AUDIENCE:gu-pay-admin}
+    roles-claim: ${GUPAY_ADMIN_ROLES_CLAIM:roles}
+    role-prefix: ${GUPAY_ADMIN_ROLE_PREFIX:gupay_}
+    mfa-claim: amr
+    mfa-values: [mfa, otp, hwk, swk]
+    require-mfa: true
+    dev-jwt-secret:
+  webhooks:
+    allowed-host-suffixes: [globalunderscore.com]
+    allow-insecure-localhost: false
+    allow-private-addresses: false
+    connect-timeout: 5s
+    request-timeout: 15s
+    secret-overlap: 24h
+  pawapay:
+    sandbox-base-url: https://api.sandbox.pawapay.io
+    production-base-url: https://api.pawapay.io
+    callback-url: ${GUPAY_PAWAPAY_CALLBACK_URL:https://pay.globalunderscore.com/v1/webhooks/providers/pawapay}
+    require-signed-callbacks: true
+    signature-skew: 30s
+    request-timeout: 20s
+    configuration-ttl: 1h
+  simulator:
+    enabled: false
+    complete-after: 8s
+  reconciliation:
+    zone: Africa/Brazzaville
+    stuck-after: 24h
+    settlement-grace-days: 2
+  calling-codes:
+    COG: "242"
+  secrets:
+    pawapay-sandbox: ${GUPAY_PAWAPAY_SANDBOX_TOKEN:}
+    pawapay-production: ${GUPAY_PAWAPAY_PRODUCTION_TOKEN:}
