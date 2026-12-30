@@ -14,7 +14,7 @@ enum) but **not implemented and refused** until PawaPay's written approval and t
 ## Repository
 
 ```
-gupay/
+gu-pay/
 ├── pom.xml                  parent (modules below)
 ├── gu-pay-client/           Java 17, no dependency — for the applications: webhook verifier, models, HTTP client
 ├── gu-pay-server/           Java 25, Spring Boot 4.2, PostgreSQL, Flyway, JPA, JobRunr 9.1, Spring Security
@@ -33,7 +33,15 @@ gupay/
 4. Checkout: `cd checkout && pnpm install && pnpm dev` → http://localhost:5174 (proxies `/checkout-api` to 8090).
 5. JobRunr dashboard (dev only): http://localhost:8000/dashboard.
 
-### Try a payment with the simulator
+### Try a payment (PawaPay sandbox)
+
+1. Set `GUPAY_PAWAPAY_SANDBOX_TOKEN` in the run configuration of `GuPayApplication` and start it. The log says
+   `PawaPay sandbox CONNECTED`. Without the token, payments go to the simulator. This is decided at every start.
+2. Start the checkout, then open http://localhost:8090/dev/pay (`?amount=5000` for another amount; dev profile only).
+3. Pay with a sandbox number (https://docs.pawapay.io/v2/docs/test_numbers): `06 345 67 89` MTN or `05 345 67 89`
+   Airtel succeed; `06 345 60 49` MTN fails (insufficient balance).
+
+### The same through the application API
 
 ```bash
 curl -s -X POST localhost:8090/v1/payment-intents \
@@ -43,7 +51,7 @@ curl -s -X POST localhost:8090/v1/payment-intents \
        "returnUrl":"http://localhost:5173/abonnement"}'
 ```
 
-Open the returned `checkoutUrl`. Simulator numbers: ending in **99** → payer refuses, **98** → insufficient balance,
+Open the returned `checkoutUrl`. With the simulator (no token), numbers ending in **99** → payer refuses, **98** → insufficient balance,
 **97** → stays in provider reconciliation, anything else → succeeds after `gupay.simulator.complete-after` (8 s).
 The `payment.succeeded` webhook goes to http://localhost:8080/api/gu-pay/events (fms-server).
 

@@ -1,0 +1,70 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+
+  // The GU Pay logo is navy/blue artwork made for light backgrounds.
+  &__logo {
+    display: block;
+    height: 2rem;
+    width: auto;
+  }
+
+  &__secure {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--navy);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  &__main {
+    flex: 1;
+    width: 100%;
+    max-width: 30rem;
+    margin: 0 auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  &__footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 1rem;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.15rem;
+
+  &--loading {
+    min-height: 12rem;
+    background: linear-gradient(90deg, var(--surface) 25%, #eef2f6 50%, var(--surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
